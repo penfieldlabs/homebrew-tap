@@ -45,21 +45,44 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
           brew trust penfieldlabs/tap
 
-      - name: Audit formula
+      - name: Audit formulas
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          brew audit --strict --online penfieldlabs/tap/penfield-liberate
+          shopt -s nullglob
+          formulas=(Formula/*.rb)
+          if [ "${#formulas[@]}" -eq 0 ]; then
+            echo "::error::No formulas found in Formula/*.rb"
+            exit 1
+          fi
+          for f in "${formulas[@]}"; do
+            name="$(basename "$f" .rb)"
+            echo "::group::Audit $name"
+            brew audit --strict --online "penfieldlabs/tap/$name"
+            echo "::endgroup::"
+          done
 
-      - name: Install formula from source
+      - name: Install formulas from source
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          brew install --build-from-source --verbose penfieldlabs/tap/penfield-liberate
+          shopt -s nullglob
+          for f in Formula/*.rb; do
+            name="$(basename "$f" .rb)"
+            echo "::group::Install $name"
+            brew install --build-from-source --verbose "penfieldlabs/tap/$name"
+            echo "::endgroup::"
+          done
 
-      - name: Test formula
+      - name: Test formulas
         run: |
           set -euo pipefail
-          brew test --verbose penfieldlabs/tap/penfield-liberate
+          shopt -s nullglob
+          for f in Formula/*.rb; do
+            name="$(basename "$f" .rb)"
+            echo "::group::Test $name"
+            brew test --verbose "penfieldlabs/tap/$name"
+            echo "::endgroup::"
+          done
