@@ -3,8 +3,8 @@ class PenfieldLiberate < Formula
 
   desc "Turn Claude and ChatGPT exports into a portable local Markdown vault"
   homepage "https://github.com/penfieldlabs/penfield-liberate"
-  url "https://github.com/penfieldlabs/penfield-liberate/releases/download/v0.1.0/penfield_liberate-0.1.0.tar.gz"
-  sha256 "cfbca2cb0a5a3400ba41f68e72f099936d93b31c70920fa96e9afd9b7d4b47fc"
+  url "https://files.pythonhosted.org/packages/69/36/1543524393ffa0419897885275789e2b8ff23c99cff988df8a2baebe4e96/penfield_liberate-0.1.1.tar.gz"
+  sha256 "9bf63205d2332c781190787f165b9b1874e4123347bd7d02a4f277bd6b16492b"
   license "AGPL-3.0-or-later"
 
   depends_on "python@3.12"
