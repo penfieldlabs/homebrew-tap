@@ -6,6 +6,7 @@ class PenfieldLiberate < Formula
   url "https://files.pythonhosted.org/packages/69/36/1543524393ffa0419897885275789e2b8ff23c99cff988df8a2baebe4e96/penfield_liberate-0.1.1.tar.gz"
   sha256 "9bf63205d2332c781190787f165b9b1874e4123347bd7d02a4f277bd6b16492b"
   license "AGPL-3.0-or-later"
+  revision 1
 
   depends_on "python@3.12"
 
@@ -15,13 +16,23 @@ class PenfieldLiberate < Formula
   end
 
   resource "flit-core" do
-    url "https://files.pythonhosted.org/packages/d3/8b/0370578a456986d6995344967a479dd5c9d4e064681550c2a9594bb58b4a/flit_core-4.2.0.tar.gz"
-    sha256 "84e4e4d8fdd45ba2613800a3ebc6834de26d47ec9746efc3719f94181137b460"
+    url "https://files.pythonhosted.org/packages/69/59/b6fc2188dfc7ea4f936cd12b49d707f66a1cb7a1d2c16172963534db741b/flit_core-3.12.0.tar.gz"
+    sha256 "18f63100d6f94385c6ed57a72073443e1a71a4acb4339491615d0f16d6ff01b2"
   end
 
   resource "hatchling" do
     url "https://files.pythonhosted.org/packages/7a/f1/e47b937226ae3b093bbd0132eb0b7ee5bfad12c2b5324afd10ae49946b05/hatchling-1.33.0.tar.gz"
     sha256 "4c422bd4d554fcff5de5b73e9596f85e41e9f97f7e553d8f7595ecb31a627bef"
+  end
+
+  resource "markdown-it-py" do
+    url "https://files.pythonhosted.org/packages/38/71/3b932df36c1a044d397a1f92d1cf91ee0a503d91e470cbd670aa66b07ed0/markdown-it-py-3.0.0.tar.gz"
+    sha256 "e3f60a94fa066dc52ec76661e37c851cb232d92f9886b15cb560aaada2df8feb"
+  end
+
+  resource "mdurl" do
+    url "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz"
+    sha256 "bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba"
   end
 
   resource "packaging" do
@@ -32,6 +43,11 @@ class PenfieldLiberate < Formula
   resource "pathspec" do
     url "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz"
     sha256 "17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a"
+  end
+
+  resource "penfield-import" do
+    url "https://files.pythonhosted.org/packages/eb/5a/7198d8c3357b21d6fa88ca0f9dcad218a31fa48f61e9b597078864dcafad/penfield_import-2.0.2.tar.gz"
+    sha256 "4caf1b2f60d071e64f6784b24e298b9b7dbc9e1517fac5b35d10ad298bdfb77d"
   end
 
   resource "pluggy" do
@@ -96,8 +112,10 @@ class PenfieldLiberate < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/penfield-liberate --version")
+    refute_path_exists bin/"penfield-import"
 
-    sample = testpath/"sample"
+    work = testpath.realpath
+    sample = work/"sample"
     sample.mkpath
     (sample/"conversations.json").write <<~JSON
       [
@@ -125,9 +143,20 @@ class PenfieldLiberate < Formula
         }
       ]
     JSON
+    (sample/"memories.json").write <<~JSON
+      [
+        {
+          "conversations_memory": "User prefers concise Rust and Python CLI tools."
+        }
+      ]
+    JSON
 
-    system bin/"penfield-liberate", "export", sample, "-o", testpath/"out"
-    system bin/"penfield-liberate", "verify", testpath/"out/vault"
-    assert_path_exists testpath/"out/vault/INDEX.md"
+    system bin/"penfield-liberate", "export", sample, "-o", work/"out"
+    system bin/"penfield-liberate", "verify", work/"out/vault"
+    assert_path_exists work/"out/vault/INDEX.md"
+    system bin/"penfield-liberate", "bundle", work/"out/vault", "-o", work/"bundle.zip"
+    assert_path_exists work/"bundle.zip"
+    push_out = shell_output("#{bin}/penfield-liberate push #{work}/bundle.zip --dry-run")
+    assert_match "ZIP Import Dry Run", push_out
   end
 end
